@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Beauty Museum | Осенняя галерея</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            background: #f5ebe0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ЕДИНЫЙ ФОН (bg.jpg) — ВИДЕН ВСЕГДА НА ВСЕХ ЭКРАНАХ */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('bg.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            filter: blur(10px) brightness(0.7);
+            transform: scale(1.02);
+            z-index: 0;
+        }
+
+        /* ЛИСТЬЯ (только декоративные, без абстрактных узоров) — поверх фона */
+        .leaf-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            pointer-events: none;
+            z-index: 15;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path fill="rgba(200,120,70,0.25)" d="M0,0 L1200,0 L1200,120 L0,120 Z M0,30 Q200,10 400,35 T800,25 T1200,40 L1200,0 L0,0 Z" /><circle cx="10%" cy="20%" r="8" fill="rgba(190,100,50,0.35)"/><circle cx="25%" cy="15%" r="6" fill="rgba(210,130,80,0.35)"/><circle cx="50%" cy="25%" r="9" fill="rgba(180,90,40,0.3)"/><circle cx="75%" cy="12%" r="7" fill="rgba(200,110,60,0.35)"/><circle cx="90%" cy="22%" r="10" fill="rgba(170,80,30,0.25)"/></svg>');
+            background-repeat: repeat-x;
+            background-position: top;
+            background-size: 350px;
+        }
+
+        .leaf-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            z-index: 15;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100"><path fill="rgba(200,120,70,0.25)" d="M0,100 L1200,100 L1200,0 Q600,40 0,0 Z" /><circle cx="15%" cy="70%" r="9" fill="rgba(190,100,50,0.35)"/><circle cx="40%" cy="80%" r="7" fill="rgba(210,130,80,0.35)"/><circle cx="65%" cy="75%" r="10" fill="rgba(180,90,40,0.3)"/><circle cx="88%" cy="85%" r="8" fill="rgba(200,110,60,0.35)"/></svg>');
+            background-repeat: repeat-x;
+            background-position: bottom;
+            background-size: 320px;
+        }
+
+        /* ОДИНОЧНЫЕ ЛИСТЬЯ ПО УГЛАМ */
+        .corner-leaf {
+            position: fixed;
+            width: 70px;
+            height: 70px;
+            pointer-events: none;
+            z-index: 15;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .leaf-tl {
+            top: 5px;
+            left: 5px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23d68b5c" opacity="0.55" d="M50,10 L58,32 L80,35 L64,52 L72,75 L50,62 L28,75 L36,52 L20,35 L42,32 Z"/></svg>');
+            transform: rotate(-15deg);
+        }
+
+        .leaf-tr {
+            top: 5px;
+            right: 5px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23c47a4a" opacity="0.55" d="M50,10 L58,32 L80,35 L64,52 L72,75 L50,62 L28,75 L36,52 L20,35 L42,32 Z"/></svg>');
+            transform: rotate(15deg);
+        }
+
+        .leaf-bl {
+            bottom: 5px;
+            left: 5px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23b5673a" opacity="0.55" d="M50,10 L58,32 L80,35 L64,52 L72,75 L50,62 L28,75 L36,52 L20,35 L42,32 Z"/></svg>');
+            transform: rotate(10deg);
+        }
+
+        .leaf-br {
+            bottom: 5px;
+            right: 5px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23e09c6a" opacity="0.55" d="M50,10 L58,32 L80,35 L64,52 L72,75 L50,62 L28,75 L36,52 L20,35 L42,32 Z"/></svg>');
+            transform: rotate(-10deg);
+        }
+
+        /* ПРИВЕТСТВЕННЫЙ ЭКРАН — фон bg.jpg просвечивает, листья сверху */
+        #welcome {
+            position: fixed;
+            inset: 0;
+            background: rgba(245, 235, 224, 0.88);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 200;
+            padding: 2rem;
+            transition: opacity 0.7s ease;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: #603808;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-text {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            color: #7a4a2e;
+            max-width: 300px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .welcome-highlight {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #b1623a;
+            margin-top: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            background: #af6e4d;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: 0.1s linear;
+        }
+
+            .btn:active {
+                transform: scale(0.96);
+            }
+
+        .btn-disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        #gallery {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ПЛАВНЫЕ ПЕРЕХОДЫ */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.6s ease;
+            transform: scale(0.96);
+            padding: 15px;
+        }
+
+            .slide.active {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        .media-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 280px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* РАМКИ С ЛИСТИКАМИ */
+        .frame {
+            background: rgba(255, 248, 240, 0.96);
+            padding: 8px;
+            border-radius: 28px 18px 32px 18px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(255,215,180,0.6);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+            .frame::before {
+                content: "🍂";
+                position: absolute;
+                top: -12px;
+                left: -10px;
+                font-size: 22px;
+                opacity: 0.7;
+                pointer-events: none;
+                transform: rotate(-15deg);
+            }
+
+            .frame::after {
+                content: "🍁";
+                position: absolute;
+                bottom: -12px;
+                right: -10px;
+                font-size: 22px;
+                opacity: 0.7;
+                pointer-events: none;
+                transform: rotate(10deg);
+            }
+
+            .frame img, .frame video {
+                width: 100%;
+                display: block;
+                border-radius: 20px 12px 24px 12px;
+                max-height: 28vh;
+                object-fit: cover;
+                border: 1px solid rgba(180, 110, 70, 0.3);
+            }
+
+        .text-box {
+            margin-top: 20px;
+            background: rgba(255, 248, 240, 0.96);
+            padding: 14px 18px;
+            border-radius: 50px 30px 50px 30px;
+            width: 88%;
+            max-width: 300px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            border: 1px solid #e9cfb5;
+        }
+
+            .text-box p {
+                font-family: 'Playfair Display', serif;
+                font-size: 0.9rem;
+                color: #603808;
+                font-weight: 500;
+                line-height: 1.4;
+            }
+
+        /* блок оценки */
+        .rating-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .rating-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            max-width: 280px;
+        }
+
+        .rating-btn {
+            background: #d69b6e;
+            border: none;
+            width: 55px;
+            padding: 10px 0;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+            .rating-btn:active {
+                transform: scale(0.94);
+            }
+
+        .rating-message {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: #9b4b2a;
+            background: #fff3e6;
+            padding: 8px 16px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .nav {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 30;
+        }
+
+        @media (max-width: 500px) {
+            .media-stack {
+                max-width: 260px;
+            }
+
+            .text-box p {
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 10px 22px;
+                font-size: 0.8rem;
+            }
+
+            .rating-btn {
+                width: 45px;
+                font-size: 1rem;
+            }
+
+            .frame::before, .frame::after {
+                font-size: 18px;
+            }
+
+            .corner-leaf {
+                width: 45px;
+                height: 45px;
+            }
+
+            .leaf-top, .leaf-bottom {
+                background-size: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЕДИНЫЙ ФОН bg.jpg — ВИДЕН ВСЕГДА НА ВСЕХ ЭКРАНАХ (и приветствие, и слайды) -->
+    <div class="bg-layer"></div>
+
+    <!-- ЛИСТЬЯ ПОВЕРХ ФОНА (видны и на приветствии, и на галерее) -->
+    <div class="leaf-top"></div>
+    <div class="leaf-bottom"></div>
+    <div class="corner-leaf leaf-tl"></div>
+    <div class="corner-leaf leaf-tr"></div>
+    <div class="corner-leaf leaf-bl"></div>
+    <div class="corner-leaf leaf-br"></div>
+
+    <div id="welcome">
+        <h1>🎨 Музей Красоты</h1>
+        <div class="welcome-text">
+            ✨ Приготовьтесь увидеть лучшее, что вы когда-либо видели в своей жизни. ✨<br>
+            Не забудьте надеть очки — потому что такая красота может ослепить! 😎
+        </div>
+        <div class="welcome-highlight">
+            🍂 Это будет незабываемое путешествие в мир совершенства 🍁
+        </div>
+        <button class="btn" id="enterBtn">🍂 Войти в зал 🍂</button>
+        <div style="font-size: 11px; margin-top: 25px; opacity:0.7;">коснитесь экрана для звука</div>
+    </div>
+
+    <div id="gallery">
+        <div id="slidesContainer"></div>
+        <div class="nav">
+            <button class="btn" id="prevBtn">← Назад</button>
+            <button class="btn" id="nextBtn">Далее →</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== ВАШИ ФАЙЛЫ =====
+        const TOTAL_SLIDES = 9;  // 9 фото/видео + 10-й слайд с оценкой
+
+        const DESCRIPTIONS = [
+            "🍂 Сейчас вы можете наблюдать самого красивого человека на планете. Её улыбка согревает, как тёплый осенний кофе, а глаза сияют ярче золотых листьев. Это не просто девушка — это вдохновение, ставшее реальностью.",
+            "🏆 Эта девушка — победительница Мисс Вселенная 2025. Её грация, ум и доброта покорили жюри. Она — воплощение совершенства, и каждый её взгляд заставляет мир замирать в восхищении.",
+            "🍁 Идеал, запечатлённый навечно. В каждом её движении — музыка, в каждом взгляде — бесконечная нежность. Такая красота бывает раз в столетие, и нам выпала честь видеть её.",
+            "✨ Эстетика и грация в каждом жесте. Она словно сошла с полотен великих художников, но живёт здесь и сейчас, даря нам тепло и вдохновение. Невозможно отвести взгляд.",
+            "🍂 Осенний вайб и невероятная теплота — её природный дар. Рядом с ней забываешь о всех невзгодах, хочется просто смотреть и улыбаться. Она — как глоток свежего воздуха.",
+            "🍁 Шедевр природного искусства. Её образ — это симфония красок, гармония линий и бездна обаяния. Природа создала её в единственном экземпляре, чтобы показать, что такое настоящая красота.",
+            "🍂 Магия момента, которую нельзя забыть. Её фотографии — как стихи, написанные светом и тенью. Самая красивая девушка нашей эпохи заслуживает бесконечных комплиментов.",
+            "🍁 Совершенство в каждой линии. Её смех звучит как любимая мелодия, а присутствие наполняет зал уютом и радостью. Королева осеннего бала — вот кто она.",
+            "🍂 Финальный аккорд великой красоты. Вы только посмотрите на это сияние! Такое великолепие не описать словами — это нужно видеть своими глазами. Идеальная точка в этой галерее."
+        ];
+
+        const container = document.getElementById('slidesContainer');
+
+        // Создаём 9 слайдов с фото/видео
+        for (let i = 1; i <= TOTAL_SLIDES; i++) {
+            const slideDiv = document.createElement('div');
+            slideDiv.className = `slide ${i === 1 ? 'active' : ''}`;
+            slideDiv.innerHTML = `
+                <div class="media-stack">
+                    <div class="frame">
+                        <img src="${i}.jpg" alt="Фото ${i}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ecd9c6\'/%3E%3Ctext x=\'50\' y=\'55\' font-size=\'12\' text-anchor=\'middle\' fill=\'%238b5a3a\'%3E📷%3C/text%3E%3C/svg%3E'">
+                    </div>
+                    <div class="frame">
+                        <video playsinline preload="auto" loop muted>
+                            <source src="${i}.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="text-box"><p>${DESCRIPTIONS[i - 1]}</p></div>
+            `;
+            container.appendChild(slideDiv);
+        }
+
+        // ----- 10-й слайд (индекс 9) с оценкой -----
+        const ratingSlide = document.createElement('div');
+        ratingSlide.className = 'slide';
+        ratingSlide.innerHTML = `
+            <div class="media-stack">
+                <div class="frame">
+                    <img src="9.jpg" alt="Красавица" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ecd9c6\'/%3E%3Ctext x=\'50\' y=\'55\' font-size=\'12\' text-anchor=\'middle\' fill=\'%238b5a3a\'%3E📷%3C/text%3E%3C/svg%3E'">
+                </div>
+                <div class="frame">
+                    <video playsinline preload="auto" loop muted>
+                        <source src="9.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+            <div class="text-box">
+                <p>💖 Оцени красоту лиськи от 1 до 10 💖</p>
+                <div class="rating-container" id="ratingContainer">
+                    <div class="rating-buttons" id="ratingButtons"></div>
+                    <div id="ratingFeedback" class="rating-message"></div>
+                </div>
+            </div>
+        `;
+        container.appendChild(ratingSlide);
+
+        // Генерируем кнопки от 1 до 10
+        const ratingDiv = document.getElementById('ratingButtons');
+        for (let r = 1; r <= 10; r++) {
+            const btn = document.createElement('button');
+            btn.textContent = r;
+            btn.classList.add('rating-btn');
+            btn.dataset.value = r;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const value = parseInt(btn.dataset.value);
+                handleRating(value);
+            });
+            ratingDiv.appendChild(btn);
+        }
+
+        const ratingFeedback = document.getElementById('ratingFeedback');
+
+        function handleRating(score) {
+            if (score === 10) {
+                ratingFeedback.innerHTML = "🎉 СПАСИБО, БОЖЕ, Я ЗНАЮ, ЧТО Я САМАЯ КРАСИВАЯ! 💅✨🎉";
+                ratingFeedback.style.fontSize = "1rem";
+                ratingFeedback.style.fontWeight = "bold";
+                ratingFeedback.style.color = "#b33c1a";
+                const allBtns = document.querySelectorAll('.rating-btn');
+                allBtns.forEach(btn => btn.disabled = true);
+            }
+            else {
+                let message = "";
+                switch (score) {
+                    case 1: message = "😭 1?! А почему так мало? Нужно больше! Попробуй ещё раз 😭"; break;
+                    case 2: message = "😢 2? Ты серьёзно? Подними оценку, пожалуйста! 😢"; break;
+                    case 3: message = "😟 3... Обидно. Давай честно, она заслуживает 10! Попробуй выше 😟"; break;
+                    case 4: message = "🧐 4? Ты точно смотрел(а) на эти фото? Давай ещё раз, выбери 10 🧐"; break;
+                    case 5: message = "🤨 5? Слишком мало! Я знаю, ты можешь выбрать больше. Жми 10 🤨"; break;
+                    case 6: message = "🙄 6? Не‑а, не принимается. Только 10! Попробуй снова 🙄"; break;
+                    case 7: message = "😌 7 — хорошо, но не идеально. А она идеальна! Давай 10 😌"; break;
+                    case 8: message = "😊 8 — близко, но не 10. Жми на 10, и будет магия 😊"; break;
+                    case 9: message = "😍 9 — почти! Ещё один шаг до совершенства. Нажми 10! 😍"; break;
+                    default: message = "Выбери 10, пожалуйста!";
+                }
+                ratingFeedback.innerHTML = message + " ⭐️ Оцени ещё раз ⭐️";
+            }
+        }
+
+        // ---------- ЛОГИКА СЛАЙДОВ (БЕЗ ЗАЦИКЛИВАНИЯ) ----------
+        const slides = document.querySelectorAll('.slide');
+        const allVideos = document.querySelectorAll('video');
+        let currentIndex = 0;
+        let audioUnlocked = false;
+
+        const prevButton = document.getElementById('prevBtn');
+        const nextButton = document.getElementById('nextBtn');
+
+        function updateNavButtons() {
+            if (currentIndex === 0) {
+                prevButton.classList.add('btn-disabled');
+            } else {
+                prevButton.classList.remove('btn-disabled');
+            }
+
+            if (currentIndex === slides.length - 1) {
+                nextButton.classList.add('btn-disabled');
+            } else {
+                nextButton.classList.remove('btn-disabled');
+            }
+        }
+
+        function pauseAllVideos() {
+            allVideos.forEach(v => v.pause());
+        }
+
+        function playCurrentVideo() {
+            if (!slides[currentIndex]) return;
+            const videoEl = slides[currentIndex].querySelector('video');
+            if (!videoEl) return;
+            pauseAllVideos();
+            if (audioUnlocked) {
+                videoEl.muted = false;
+                videoEl.play().catch(e => console.log("play error", e));
+            } else {
+                videoEl.muted = true;
+                videoEl.play().catch(e => console.log("auto muted", e));
+            }
+        }
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+            allVideos.forEach(vid => {
+                vid.muted = false;
+                if (vid.paused) vid.play().catch(() => { });
+            });
+            const activeVideo = slides[currentIndex]?.querySelector('video');
+            if (activeVideo) {
+                activeVideo.muted = false;
+                activeVideo.play().catch(() => { });
+            }
+            document.removeEventListener('click', unlockAudio);
+            document.removeEventListener('touchstart', unlockAudio);
+        }
+
+        document.addEventListener('click', unlockAudio);
+        document.addEventListener('touchstart', unlockAudio);
+
+        function showSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            playCurrentVideo();
+            updateNavButtons();
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) {
+                currentIndex++;
+                showSlide(currentIndex);
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showSlide(currentIndex);
+            }
+        }
+
+        function startGallery() {
+            const welcome = document.getElementById('welcome');
+            welcome.style.opacity = '0';
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                document.getElementById('gallery').style.display = 'block';
+                playCurrentVideo();
+                updateNavButtons();
+            }, 600);
+        }
+
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            unlockAudio();
+            startGallery();
+        });
+        nextButton.addEventListener('click', nextSlide);
+        prevButton.addEventListener('click', prevSlide);
+
+        window.addEventListener('load', () => {
+            allVideos.forEach(v => {
+                v.muted = true;
+                v.play().catch(() => { });
+            });
+        });
+    </script>
+</body>
+</html>
